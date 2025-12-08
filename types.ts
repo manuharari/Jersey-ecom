@@ -21,7 +21,8 @@ export enum Confederation {
   CONMEBOL = 'CONMEBOL',
   CAF = 'CAF',
   AFC = 'AFC',
-  OFC = 'OFC'
+  OFC = 'OFC',
+  TBD = 'TBD'
 }
 
 export type ProductSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'ONESIZE';

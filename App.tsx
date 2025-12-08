@@ -103,13 +103,10 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
   const totalStock = getTotalStock(product);
   
-  // Determine which image to show based on variant
-  // If variants exist, use them. Fallback to main image if variant missing.
   const displayImage = product.variants 
     ? (selectedVariant === 'home' ? product.variants.home : product.variants.away)
     : product.image;
 
-  // Fallback if the specific variant image is empty string
   const finalImage = displayImage || product.image;
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -122,7 +119,6 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         image: finalImage,
         selectedVariant: selectedVariant
       };
-      // Default to 'M' or first available size for quick add, though detail page is better
       addToCart(productToAdd, 'M'); 
     }
   };
@@ -152,7 +148,6 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
 
-        {/* Variant Toggle on Card - prevent default to stop navigation */}
         {product.variants && product.variants.away && (
           <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex bg-white/90 dark:bg-black/80 rounded-full p-1 shadow-lg z-20 transition-opacity">
             <button 
@@ -213,8 +208,6 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   );
 };
 
-// --- Page Components ---
-
 const ProductDetailPage = () => {
   const { id } = useParams();
   const { products, addToCart, openSizeGuide, language } = useStore();
@@ -231,7 +224,6 @@ const ProductDetailPage = () => {
     
   const finalImage = displayImage || product.image;
 
-  // Stock check for specific variant and size
   const specificStock = getSpecificStock(product, selectedVariant, selectedSize);
 
   const handleAddToCart = () => {
@@ -250,7 +242,6 @@ const ProductDetailPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      {/* Breadcrumbs */}
       <div className="flex items-center text-sm text-gray-500 mb-8 dark:text-gray-400">
         <Link to="/" className="hover:text-wc-green">Home</Link>
         <ChevronRight size={16} />
@@ -260,7 +251,6 @@ const ProductDetailPage = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-        {/* Images */}
         <div className="space-y-4">
           <div className="aspect-square bg-gray-100 dark:bg-zinc-800 rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-zinc-700 relative">
             <img src={finalImage} alt={product.name} className="w-full h-full object-cover" />
@@ -292,7 +282,6 @@ const ProductDetailPage = () => {
           )}
         </div>
 
-        {/* Details */}
         <div>
            <div className="flex items-center justify-between mb-2">
              <span className="text-wc-green font-bold uppercase tracking-wider text-sm">{product.brand}</span>
@@ -342,7 +331,6 @@ const ProductDetailPage = () => {
                      }`}
                    >
                      <span>{size}</span>
-                     {/* Stock indicator dots could go here, but disabling is clearer */}
                    </button>
                  );
                })}
@@ -371,7 +359,7 @@ const ProductDetailPage = () => {
                <ShoppingCart size={20} /> {specificStock > 0 ? TEXTS.add_to_cart[language] : 'Out of Stock'}
              </button>
            </div>
-
+           
            {/* Shipping Info */}
            <div className="space-y-4 border-t border-gray-100 dark:border-zinc-700 pt-6">
              <div className="flex items-start gap-4">
@@ -381,15 +369,6 @@ const ProductDetailPage = () => {
                <div>
                  <h4 className="font-bold text-sm dark:text-white">Free Shipping</h4>
                  <p className="text-sm text-gray-500">On all orders over $2,500 MXN. Estimated delivery 3-5 business days.</p>
-               </div>
-             </div>
-             <div className="flex items-start gap-4">
-               <div className="bg-gray-100 dark:bg-zinc-800 p-2 rounded-full">
-                 <RotateCcw size={20} className="text-wc-dark dark:text-white" />
-               </div>
-               <div>
-                 <h4 className="font-bold text-sm dark:text-white">Easy Returns</h4>
-                 <p className="text-sm text-gray-500">30-day return policy for unworn items with tags attached.</p>
                </div>
              </div>
              <div className="flex items-start gap-4">
@@ -415,7 +394,6 @@ const HomePage = () => {
   return (
     <>
       <HeroCarousel />
-      
       <div className="container mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-3xl font-black uppercase tracking-tight font-display dark:text-white">
@@ -423,7 +401,6 @@ const HomePage = () => {
           </h2>
           <div className="h-1 flex-grow mx-6 bg-gray-100 dark:bg-zinc-800 rounded-full hidden md:block"></div>
         </div>
-        
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {featuredProducts.map(product => (
             <ProductCard key={product.id} product={product} />
@@ -432,7 +409,6 @@ const HomePage = () => {
       </div>
 
       <section className="bg-wc-dark text-white py-20 dark:bg-black relative overflow-hidden">
-         {/* Pattern Overlay */}
          <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ShieldCheck className="w-16 h-16 text-wc-green mx-auto mb-6" />
@@ -460,14 +436,19 @@ const ProductListingPage = () => {
 
   let filteredProducts = products;
   let title = '';
+  let groupTeams: any[] = [];
+  let confederationTeams: any[] = [];
 
   if (cat) {
     filteredProducts = products.filter(p => p.category === cat);
     title = cat;
   } else if (grp) {
-    filteredProducts = products.filter(p => TEAMS_DB.find(t => t.name === p.team)?.group === grp);
+    groupTeams = TEAMS_DB.filter(t => t.group === grp);
+    const teamNames = groupTeams.map(t => t.name);
+    filteredProducts = products.filter(p => teamNames.includes(p.team));
     title = `Group ${grp}`;
   } else if (conf) {
+    confederationTeams = TEAMS_DB.filter(t => t.confederation === conf);
     filteredProducts = products.filter(p => p.confederation === conf);
     title = conf;
   }
@@ -475,16 +456,207 @@ const ProductListingPage = () => {
   return (
     <div className="container mx-auto px-4 py-12 min-h-screen">
       <h2 className="text-3xl font-black uppercase mb-8 font-display dark:text-white">{title || 'Products'}</h2>
-      {filteredProducts.length === 0 ? (
-        <div className="text-center py-20 bg-gray-50 dark:bg-zinc-800/50 rounded-xl border border-dashed border-gray-300 dark:border-zinc-700">
-          <p className="text-gray-500 dark:text-gray-400 text-xl">No products found in this collection yet.</p>
-          <Link to="/" className="mt-4 inline-block text-wc-green font-bold hover:underline">Return Home</Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredProducts.map(p => <ProductCard key={p.id} product={p} />)}
+      
+      {/* Group Info Table */}
+      {grp && groupTeams.length > 0 && (
+        <div className="mb-12 bg-white dark:bg-zinc-800 rounded-xl shadow-lg border border-gray-100 dark:border-zinc-700 overflow-hidden">
+           <div className="bg-wc-green p-4 text-white font-bold text-lg">Group {grp} Standings (Simulation)</div>
+           <table className="w-full text-left">
+              <thead>
+                 <tr className="bg-gray-50 dark:bg-zinc-700 text-xs text-gray-500 uppercase">
+                    <th className="p-4">Team</th>
+                    <th className="p-4">Confederation</th>
+                    <th className="p-4">Status</th>
+                 </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-zinc-700">
+                 {groupTeams.map(team => (
+                    <tr key={team.name} className="dark:text-gray-300">
+                       <td className="p-4 flex items-center gap-3">
+                          <img src={team.flagUrl} alt={team.name} className="w-8 h-6 object-cover shadow-sm rounded-sm" />
+                          <span className="font-bold">{team.name}</span>
+                       </td>
+                       <td className="p-4">{team.confederation}</td>
+                       <td className="p-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${team.status === 'Host' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                            {team.status}
+                          </span>
+                       </td>
+                    </tr>
+                 ))}
+              </tbody>
+           </table>
         </div>
       )}
+
+      {/* Confederation Info Grid */}
+      {conf && confederationTeams.length > 0 && (
+         <div className="mb-12">
+            <h3 className="text-xl font-bold mb-4 dark:text-white">Qualified Teams</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+               {confederationTeams.map(team => (
+                  <div key={team.name} className="bg-white dark:bg-zinc-800 p-3 rounded-lg shadow flex items-center gap-3 border border-gray-100 dark:border-zinc-700">
+                     <img src={team.flagUrl} alt={team.name} className="w-8 h-6 object-cover rounded shadow-sm" />
+                     <div>
+                       <div className="text-sm font-bold dark:text-white leading-tight">{team.name}</div>
+                       <div className="text-[10px] text-gray-500">Group {team.group}</div>
+                     </div>
+                  </div>
+               ))}
+            </div>
+         </div>
+      )}
+
+      {filteredProducts.length === 0 ? (
+        <div className="text-center py-20 bg-gray-50 dark:bg-zinc-800/50 rounded-xl border border-dashed border-gray-300 dark:border-zinc-700">
+          <p className="text-gray-500 dark:text-gray-400 mb-4">No products found for this section yet.</p>
+          <Link to="/" className="text-wc-green font-bold hover:underline">Return Home</Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {filteredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const CartDrawer = () => {
+  const { cart, removeFromCart, clearCart, isCartOpen, toggleCart, language } = useStore();
+  const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const navigate = useNavigate();
+
+  if (!isCartOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={toggleCart} />
+      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 h-full shadow-2xl flex flex-col animate-slide-in">
+        <div className="p-6 flex items-center justify-between border-b border-gray-100 dark:border-zinc-800">
+          <h2 className="text-xl font-black uppercase font-display dark:text-white">{TEXTS.cart[language]} ({cart.length})</h2>
+          <button onClick={toggleCart} className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        <div className="flex-grow overflow-y-auto p-6">
+          {cart.length === 0 ? (
+            <div className="text-center py-20 opacity-50">
+              <ShoppingCart className="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-zinc-700" />
+              <p className="dark:text-gray-400">{TEXTS.empty_cart[language]}</p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {cart.map(item => (
+                <div key={`${item.id}-${item.size}-${item.selectedVariant}`} className="flex gap-4">
+                  <div className="w-20 h-20 bg-gray-100 dark:bg-zinc-800 rounded-lg overflow-hidden flex-shrink-0">
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-grow">
+                    <h4 className="font-bold text-sm dark:text-white">{item.name}</h4>
+                    <p className="text-xs text-gray-500 mb-1">Size: {item.size}</p>
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="font-bold text-wc-green">${item.price.toLocaleString()}</span>
+                      <div className="flex items-center gap-4">
+                        <span className="text-xs text-gray-500">Qty: {item.quantity}</span>
+                        <button 
+                          onClick={() => removeFromCart(item.id)}
+                          className="text-red-500 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {cart.length > 0 && (
+          <div className="p-6 bg-gray-50 dark:bg-zinc-800/50 border-t border-gray-100 dark:border-zinc-800">
+            <div className="flex justify-between items-center mb-6">
+              <span className="font-bold text-gray-600 dark:text-gray-400">{TEXTS.total[language]}</span>
+              <span className="text-2xl font-black dark:text-white">${total.toLocaleString()}</span>
+            </div>
+            <button 
+              onClick={() => { toggleCart(); navigate('/checkout'); }}
+              className="w-full bg-wc-green text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-green-600 transition-colors shadow-lg shadow-green-200 dark:shadow-none flex items-center justify-center gap-2"
+            >
+              <ShieldCheck className="w-5 h-5" /> {TEXTS.checkout[language]}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const SizeGuideModal = () => {
+  const { activeSizeGuideCategory, closeSizeGuide, language } = useStore();
+  if (!activeSizeGuideCategory) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeSizeGuide} />
+      <div className="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl max-w-2xl w-full p-8 animate-fade-in overflow-hidden">
+        <button onClick={closeSizeGuide} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white">
+          <X className="w-6 h-6" />
+        </button>
+        <div className="flex items-center gap-3 mb-6">
+          <Ruler className="w-8 h-8 text-wc-green" />
+          <h2 className="text-2xl font-black uppercase font-display dark:text-white">{TEXTS.brand_size_guide[language]}</h2>
+        </div>
+        <p className="text-gray-500 mb-6 dark:text-gray-400">{TEXTS.select_brand[language]}</p>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left dark:text-gray-300">
+            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-zinc-800 dark:text-gray-400">
+              <tr>
+                <th className="px-6 py-3">Size</th>
+                <th className="px-6 py-3">Chest (cm)</th>
+                <th className="px-6 py-3">Waist (cm)</th>
+                <th className="px-6 py-3">Hips (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800">
+                <td className="px-6 py-4 font-bold">XS</td>
+                <td className="px-6 py-4">82-87</td>
+                <td className="px-6 py-4">71-75</td>
+                <td className="px-6 py-4">82-86</td>
+              </tr>
+              <tr className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800">
+                <td className="px-6 py-4 font-bold">S</td>
+                <td className="px-6 py-4">88-94</td>
+                <td className="px-6 py-4">76-82</td>
+                <td className="px-6 py-4">87-93</td>
+              </tr>
+              <tr className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800">
+                <td className="px-6 py-4 font-bold">M</td>
+                <td className="px-6 py-4">95-102</td>
+                <td className="px-6 py-4">83-90</td>
+                <td className="px-6 py-4">94-101</td>
+              </tr>
+              <tr className="bg-white border-b dark:bg-zinc-900 dark:border-zinc-800">
+                <td className="px-6 py-4 font-bold">L</td>
+                <td className="px-6 py-4">103-111</td>
+                <td className="px-6 py-4">91-99</td>
+                <td className="px-6 py-4">102-110</td>
+              </tr>
+              <tr className="bg-white dark:bg-zinc-900">
+                <td className="px-6 py-4 font-bold">XL</td>
+                <td className="px-6 py-4">112-121</td>
+                <td className="px-6 py-4">100-109</td>
+                <td className="px-6 py-4">111-119</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };
@@ -497,42 +669,48 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await login(email, password);
-    navigate('/checkout'); // Redirect to checkout usually, or profile
+    if (await login(email, password)) {
+      navigate('/admin'); // Redirect to admin/profile
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-zinc-900 px-4">
-      <div className="bg-white dark:bg-zinc-800 p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-100 dark:border-zinc-700">
-        <h2 className="text-2xl font-bold mb-6 text-center font-display dark:text-white">{TEXTS.login[language]}</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Email</label>
-            <input 
-              type="email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white focus:ring-2 focus:ring-wc-green outline-none"
-              required 
-            />
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-zinc-900 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white dark:bg-zinc-800 p-10 rounded-2xl shadow-xl">
+        <div className="text-center">
+          <h2 className="text-3xl font-black text-gray-900 dark:text-white font-display uppercase">{TEXTS.login[language]}</h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Sign in to access your account</p>
+        </div>
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div>
+              <input
+                type="email"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-4 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-wc-green focus:border-wc-green focus:z-10 sm:text-sm dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <input
+                type="password"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-4 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-wc-green focus:border-wc-green focus:z-10 sm:text-sm dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Password</label>
-            <input 
-              type="password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white focus:ring-2 focus:ring-wc-green outline-none"
-              required 
-            />
-          </div>
-          <button type="submit" className="w-full bg-wc-dark dark:bg-wc-green text-white py-4 rounded-lg font-bold hover:bg-opacity-90 transition-colors">
+          <button type="submit" className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-wc-green hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-wc-green uppercase tracking-wider">
             {TEXTS.login[language]}
           </button>
         </form>
-        <p className="mt-4 text-center text-sm dark:text-gray-400">
-          New here? <Link to="/signup" className="text-wc-green font-bold hover:underline">Create account</Link>
-        </p>
+        <div className="text-center">
+           <Link to="/signup" className="text-sm text-wc-green hover:underline">Don't have an account? Sign up</Link>
+        </div>
       </div>
     </div>
   );
@@ -547,46 +725,41 @@ const SignupPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await register(email, name, password);
-    navigate('/');
+    if (await register(email, name, password)) {
+      navigate('/');
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-zinc-900 px-4">
-      <div className="bg-white dark:bg-zinc-800 p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-100 dark:border-zinc-700">
-        <h2 className="text-2xl font-bold mb-6 text-center font-display dark:text-white">{TEXTS.signup[language]}</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-           <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Name</label>
-            <input 
-              type="text" 
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white focus:ring-2 focus:ring-wc-green outline-none"
-              required 
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Email</label>
-            <input 
-              type="email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white focus:ring-2 focus:ring-wc-green outline-none"
-              required 
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Password</label>
-            <input 
-              type="password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white focus:ring-2 focus:ring-wc-green outline-none"
-              required 
-            />
-          </div>
-          <button type="submit" className="w-full bg-wc-green text-white py-4 rounded-lg font-bold hover:bg-green-600 transition-colors">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-zinc-900 py-12 px-4">
+      <div className="max-w-md w-full space-y-8 bg-white dark:bg-zinc-800 p-10 rounded-2xl shadow-xl">
+        <h2 className="text-3xl font-black text-center text-gray-900 dark:text-white font-display uppercase">{TEXTS.signup[language]}</h2>
+        <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            required
+            className="w-full px-4 py-3 rounded-lg border dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
+            placeholder="Full Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            type="email"
+            required
+            className="w-full px-4 py-3 rounded-lg border dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <input
+            type="password"
+            required
+            className="w-full px-4 py-3 rounded-lg border dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button type="submit" className="w-full py-4 bg-wc-green text-white font-bold rounded-lg hover:bg-green-600 uppercase">
             {TEXTS.signup[language]}
           </button>
         </form>
@@ -598,15 +771,30 @@ const SignupPage = () => {
 const CheckoutPage = () => {
   const { cart, user, language, addOrder, clearCart } = useStore();
   const navigate = useNavigate();
-  const [address, setAddress] = useState({
-    firstName: '', lastName: '', street: '', colonia: '', city: '', state: '', zip: '', phone: ''
+  const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
+  const [formData, setFormData] = useState({
+    firstName: user?.name?.split(' ')[0] || '',
+    lastName: user?.name?.split(' ')[1] || '',
+    street: '', colonia: '', city: '', state: '', zip: '', phone: ''
   });
-  const [selectedPayment, setSelectedPayment] = useState<PaymentMethod>('card');
 
-  if (!user) return <Navigate to="/login" />;
-  if (cart.length === 0) return <div className="p-20 text-center dark:text-white">Cart is empty. <Link to="/" className="text-wc-green font-bold hover:underline">Go shop</Link></div>;
-
-  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  if (!user) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center">
+        <div className="max-w-md mx-auto bg-white dark:bg-zinc-800 p-8 rounded-xl shadow-lg">
+          <UserIcon className="w-16 h-16 mx-auto mb-4 text-wc-green" />
+          <h2 className="text-2xl font-bold mb-2 dark:text-white">{TEXTS.login_required[language]}</h2>
+          <p className="text-gray-500 mb-6">{TEXTS.login_desc[language]}</p>
+          <div className="flex gap-4">
+             <Link to="/login" className="flex-1 bg-wc-green text-white py-3 rounded-lg font-bold hover:bg-green-600 block">{TEXTS.login[language]}</Link>
+             <Link to="/signup" className="flex-1 border border-wc-green text-wc-green py-3 rounded-lg font-bold hover:bg-green-50 block">{TEXTS.signup[language]}</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handlePlaceOrder = () => {
     const newOrder: Order = {
@@ -615,85 +803,89 @@ const CheckoutPage = () => {
       items: [...cart],
       total,
       status: 'Processing',
-      shippingAddress: address,
-      paymentMethod: selectedPayment,
+      shippingAddress: formData,
+      paymentMethod,
       customerEmail: user.email
     };
     addOrder(newOrder);
     clearCart();
-    navigate('/profile');
+    navigate('/admin'); // Redirect to profile/orders
   };
-
-  const PaymentOption = ({ method, label, icon: Icon }: { method: PaymentMethod, label: string, icon: React.ElementType }) => (
-    <button 
-      onClick={() => setSelectedPayment(method)}
-      className={`p-4 border-2 rounded-lg flex flex-col items-center justify-center gap-2 transition-all ${
-        selectedPayment === method 
-        ? 'border-wc-green bg-green-50 text-wc-green dark:bg-green-900/20' 
-        : 'border-gray-200 dark:border-zinc-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-700'
-      }`}
-    >
-      <Icon size={24} />
-      <span className="font-bold text-sm">{label}</span>
-    </button>
-  );
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <h2 className="text-3xl font-black mb-8 dark:text-white">{TEXTS.checkout[language]}</h2>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-700">
-            <h3 className="text-xl font-bold mb-4 flex items-center gap-2 dark:text-white">
-              <span className="bg-wc-green text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span> 
-              {TEXTS.shipping_address[language]}
+      <h1 className="text-3xl font-black uppercase mb-8 font-display dark:text-white">{TEXTS.checkout[language]}</h1>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+          {/* Shipping Form */}
+          <div className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700">
+            <h3 className="text-lg font-bold mb-4 flex items-center dark:text-white">
+              <Truck className="w-5 h-5 mr-2 text-wc-green" /> {TEXTS.shipping_address[language]}
             </h3>
-            <div className="grid grid-cols-2 gap-4">
-              <input placeholder="First Name" className="p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.firstName} onChange={e => setAddress({...address, firstName: e.target.value})} />
-              <input placeholder="Last Name" className="p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.lastName} onChange={e => setAddress({...address, lastName: e.target.value})} />
-              <input placeholder="Street Address" className="col-span-2 p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.street} onChange={e => setAddress({...address, street: e.target.value})} />
-              <input placeholder="Colonia" className="p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.colonia} onChange={e => setAddress({...address, colonia: e.target.value})} />
-              <input placeholder="City" className="p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.city} onChange={e => setAddress({...address, city: e.target.value})} />
-              <input placeholder="Phone" className="col-span-2 p-3 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={address.phone} onChange={e => setAddress({...address, phone: e.target.value})} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <input placeholder="First Name" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} />
+               <input placeholder="Last Name" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} />
+               <input placeholder="Street Address" className="md:col-span-2 p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.street} onChange={e => setFormData({...formData, street: e.target.value})} />
+               <input placeholder="Colonia" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.colonia} onChange={e => setFormData({...formData, colonia: e.target.value})} />
+               <input placeholder="City" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} />
+               <input placeholder="State" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.state} onChange={e => setFormData({...formData, state: e.target.value})} />
+               <input placeholder="ZIP Code" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.zip} onChange={e => setFormData({...formData, zip: e.target.value})} />
+               <input placeholder="Phone" className="p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
             </div>
           </div>
 
-          <div className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-700">
-            <h3 className="text-xl font-bold mb-4 flex items-center gap-2 dark:text-white">
-               <span className="bg-wc-green text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
-               {TEXTS.payment_details[language]}
-            </h3>
-            <div className="grid grid-cols-3 gap-4">
-               <PaymentOption method="card" label="Credit/Debit" icon={CreditCard} />
-               <PaymentOption method="oxxo" label="OXXO Pay" icon={Store} />
-               <PaymentOption method="mercadopago" label="MercadoPago" icon={Smartphone} />
-            </div>
+          {/* Payment Method */}
+          <div className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700">
+             <h3 className="text-lg font-bold mb-4 flex items-center dark:text-white">
+                <CreditCard className="w-5 h-5 mr-2 text-wc-green" /> {TEXTS.payment_details[language]}
+             </h3>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  { id: 'card', label: 'Credit/Debit Card', icon: CreditCard },
+                  { id: 'mercadopago', label: 'MercadoPago', icon: Smartphone },
+                  { id: 'oxxo', label: 'OXXO Pay', icon: Store }
+                ].map((method) => (
+                  <button
+                    key={method.id}
+                    onClick={() => setPaymentMethod(method.id as PaymentMethod)}
+                    className={`p-4 border rounded-xl flex flex-col items-center justify-center gap-2 transition-all ${
+                      paymentMethod === method.id 
+                      ? 'border-wc-green bg-green-50 dark:bg-green-900/20 text-wc-green ring-1 ring-wc-green' 
+                      : 'border-gray-200 dark:border-zinc-600 hover:border-wc-green dark:text-gray-300'
+                    }`}
+                  >
+                    <method.icon className="w-6 h-6" />
+                    <span className="font-bold text-sm">{method.label}</span>
+                  </button>
+                ))}
+             </div>
           </div>
         </div>
 
-        <div className="bg-gray-50 dark:bg-zinc-800/50 p-8 rounded-xl h-fit">
-          <h3 className="text-xl font-bold mb-6 dark:text-white">Order Summary</h3>
-          <div className="space-y-4 mb-6">
-            {cart.map((item, idx) => (
-              <div key={idx} className="flex justify-between items-center">
-                <div className="flex items-center gap-3">
-                   <div className="bg-white p-1 rounded border dark:border-zinc-600 dark:bg-zinc-700"><img src={item.image} className="w-10 h-10 object-cover" alt="" /></div>
-                   <div>
-                      <p className="font-bold text-sm dark:text-white">{item.name}</p>
-                      <p className="text-xs text-gray-500">Size: {item.size} | Qty: {item.quantity}</p>
-                   </div>
-                </div>
-                <span className="font-bold dark:text-white">${(item.price * item.quantity).toLocaleString()}</span>
-              </div>
-            ))}
-          </div>
-          <div className="border-t border-gray-200 dark:border-zinc-700 pt-4 flex justify-between items-center text-xl font-black mb-8 dark:text-white">
-            <span>Total</span>
-            <span>${total.toLocaleString()} MXN</span>
-          </div>
-          <button onClick={handlePlaceOrder} className="w-full bg-wc-green text-white py-4 rounded-lg font-bold hover:bg-green-600 shadow-lg shadow-green-200 dark:shadow-none transition-colors">
-            {TEXTS.place_order[language]}
-          </button>
+        {/* Order Summary */}
+        <div className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700 h-fit">
+           <h3 className="text-lg font-bold mb-4 dark:text-white">Order Summary</h3>
+           <div className="space-y-4 mb-6">
+             {cart.map(item => (
+               <div key={`${item.id}-${item.size}`} className="flex justify-between text-sm">
+                 <span className="text-gray-600 dark:text-gray-400">{item.name} (x{item.quantity})</span>
+                 <span className="font-bold dark:text-white">${(item.price * item.quantity).toLocaleString()}</span>
+               </div>
+             ))}
+             <div className="border-t pt-4 flex justify-between font-bold text-lg dark:text-white">
+               <span>Total</span>
+               <span>${total.toLocaleString()}</span>
+             </div>
+           </div>
+           <button 
+             onClick={handlePlaceOrder}
+             className="w-full bg-wc-green text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-green-600 transition-colors shadow-lg"
+           >
+             {TEXTS.place_order[language]}
+           </button>
+           <p className="text-xs text-center text-gray-400 mt-4 flex items-center justify-center">
+             <ShieldCheck className="w-3 h-3 mr-1" /> {TEXTS.secure_badge[language]}
+           </p>
         </div>
       </div>
     </div>
@@ -701,677 +893,530 @@ const CheckoutPage = () => {
 };
 
 const AdminDashboard = () => {
-  const { products, addProduct, removeProduct, updateProduct, siteConfig, updateHeroSlides, language, user } = useStore();
-  const [activeTab, setActiveTab] = useState<'inventory' | 'cms'>('inventory');
+  const { user, products, addProduct, updateProduct, removeProduct, siteConfig, updateHeroSlides, language } = useStore();
+  const [activeTab, setActiveTab] = useState<'products' | 'cms' | 'orders'>('products');
   
-  // State for adding/editing product
-  const [editingId, setEditingId] = useState<string | null>(null);
-  
-  // Default inventory state
-  const defaultInventory: ProductInventory = { home: {}, away: {} };
-  
-  const [newProduct, setNewProduct] = useState<Partial<Product>>({
-    name: '', price: 0, category: Category.MEN, brand: Brand.ADIDAS, description: '', image: '', team: '', confederation: Confederation.CONCACAF, variants: { home: '', away: '' },
-    inventory: defaultInventory
-  });
-  
-  // Separate states for home/away images to allow easy editing
-  const [homeImage, setHomeImage] = useState('');
-  const [awayImage, setAwayImage] = useState('');
+  // Product Form State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [pName, setPName] = useState('');
+  const [pTeam, setPTeam] = useState('');
+  const [pPrice, setPPrice] = useState(0);
+  const [pDesc, setPDesc] = useState('');
+  const [pBrand, setPBrand] = useState<Brand>(Brand.GENERIC);
+  const [pCat, setPCat] = useState<Category>(Category.MEN);
+  // Image states
+  const [pImgHome, setPImgHome] = useState('');
+  const [pImgAway, setPImgAway] = useState('');
 
-  // AI Generation
-  const [isGenerating, setIsGenerating] = useState(false);
-  
-  if (!user?.isAdmin) return <Navigate to="/" />;
-
-  const handleAiGenerate = async () => {
-    if (!newProduct.name || !newProduct.team) return;
-    setIsGenerating(true);
-    const desc = await generateProductDescription(newProduct.name, newProduct.team);
-    setNewProduct(prev => ({ ...prev, description: desc }));
-    setIsGenerating(false);
-  };
-
-  const handleSaveProduct = () => {
-    if (newProduct.name && newProduct.price) {
-      // Construct final product with updated variants logic
-      const productData = {
-        ...newProduct,
-        image: homeImage, // Default image is home image
-        variants: {
-          home: homeImage,
-          away: awayImage 
-        }
-      };
-
-      if (editingId) {
-         updateProduct({ ...productData, id: editingId } as Product);
-         setEditingId(null);
-      } else {
-         addProduct({ ...productData, id: `prod-${Date.now()}` } as Product);
-      }
-      // Reset
-      resetForm();
-    }
-  };
-
-  const resetForm = () => {
-    setNewProduct({ name: '', price: 0, category: Category.MEN, brand: Brand.ADIDAS, description: '', image: '', team: '', confederation: Confederation.CONCACAF, variants: { home: '', away: '' }, inventory: defaultInventory });
-    setHomeImage('');
-    setAwayImage('');
-    setEditingId(null);
-  };
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'home' | 'away') => {
+  // Helper to load file to base64
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        if (type === 'home') setHomeImage(reader.result as string);
-        else setAwayImage(reader.result as string);
+        setter(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleEditClick = (product: Product) => {
-    setNewProduct(product);
-    // Populate local state for images
-    setHomeImage(product.variants?.home || product.image || '');
-    setAwayImage(product.variants?.away || '');
-    setEditingId(product.id);
+  const resetForm = () => {
+    setIsEditing(false);
+    setEditId(null);
+    setPName(''); setPTeam(''); setPPrice(0); setPDesc(''); 
+    setPImgHome(''); setPImgAway('');
+  };
+
+  const handleEdit = (product: Product) => {
+    setIsEditing(true);
+    setEditId(product.id);
+    setPName(product.name);
+    setPTeam(product.team);
+    setPPrice(product.price);
+    setPDesc(product.description);
+    setPBrand(product.brand);
+    setPCat(product.category);
+    // Load existing images
+    setPImgHome(product.variants?.home || product.image);
+    setPImgAway(product.variants?.away || '');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const updateInventory = (variant: 'home' | 'away', size: string, qty: number) => {
-    setNewProduct(prev => ({
-      ...prev,
-      inventory: {
-        ...prev.inventory!,
-        [variant]: {
-          ...prev.inventory![variant],
-          [size]: qty
-        }
-      }
-    }));
+  const handleSaveProduct = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Construct inventory if new
+    const defaultInv = { 
+      home: { 'XS': 10, 'S': 20, 'M': 20, 'L': 20, 'XL': 10, 'XXL': 5 }, 
+      away: { 'XS': 5, 'S': 10, 'M': 10, 'L': 10, 'XL': 5, 'XXL': 2 } 
+    };
+
+    const productData: Product = {
+      id: editId || `prod-${Date.now()}`,
+      name: pName,
+      team: pTeam,
+      price: Number(pPrice),
+      description: pDesc,
+      category: pCat,
+      brand: pBrand,
+      image: pImgHome, // Main image defaults to home
+      variants: {
+        home: pImgHome,
+        away: pImgAway
+      },
+      inventory: isEditing ? (products.find(p => p.id === editId)?.inventory || defaultInv) : defaultInv,
+      featured: false,
+      bestSeller: false
+    };
+
+    if (isEditing) {
+      updateProduct(productData);
+    } else {
+      addProduct(productData);
+    }
+    resetForm();
   };
 
-  const sizes: ProductSize[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'ONESIZE'];
+  const generateAIInfo = async () => {
+    if (!pName || !pTeam) {
+      alert("Enter Name and Team first");
+      return;
+    }
+    const desc = await generateProductDescription(pName, pTeam);
+    setPDesc(desc);
+  };
+
+  if (!user) return <Navigate to="/login" />;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-        <h2 className="text-3xl font-black uppercase font-display dark:text-white">{TEXTS.admin_dashboard[language]}</h2>
-        <div className="flex gap-2">
-           <button onClick={() => setActiveTab('inventory')} className={`px-4 py-2 rounded-lg font-bold ${activeTab === 'inventory' ? 'bg-wc-dark text-white' : 'bg-gray-100 text-gray-600'}`}>Inventory</button>
-           <button onClick={() => setActiveTab('cms')} className={`px-4 py-2 rounded-lg font-bold ${activeTab === 'cms' ? 'bg-wc-dark text-white' : 'bg-gray-100 text-gray-600'}`}>Website Editor</button>
-        </div>
+    <div className="container mx-auto px-4 py-12 min-h-screen">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-black uppercase font-display dark:text-white">
+          {user.isAdmin ? TEXTS.admin_dashboard[language] : TEXTS.order_history[language]}
+        </h1>
+        {user.isAdmin && (
+          <div className="flex gap-2 bg-white dark:bg-zinc-800 p-1 rounded-lg border border-gray-200 dark:border-zinc-700">
+            <button onClick={() => setActiveTab('products')} className={`px-4 py-2 rounded-md font-bold text-sm ${activeTab === 'products' ? 'bg-wc-dark text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-700'}`}>Inventory</button>
+            <button onClick={() => setActiveTab('cms')} className={`px-4 py-2 rounded-md font-bold text-sm ${activeTab === 'cms' ? 'bg-wc-dark text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-700'}`}>Site Editor</button>
+            <button onClick={() => setActiveTab('orders')} className={`px-4 py-2 rounded-md font-bold text-sm ${activeTab === 'orders' ? 'bg-wc-dark text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-700'}`}>Orders</button>
+          </div>
+        )}
       </div>
 
-      {activeTab === 'inventory' ? (
+      {activeTab === 'products' && user.isAdmin && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-4">
-             {products.map(p => {
-               const stock = getTotalStock(p);
-               return (
-                 <div key={p.id} className="bg-white dark:bg-zinc-800 p-4 rounded-lg shadow border border-gray-100 dark:border-zinc-700 flex justify-between items-center">
-                    <div className="flex items-center gap-4">
-                      <img src={p.image} className="w-12 h-12 rounded object-cover" alt={p.name} />
-                      <div>
-                        <h4 className="font-bold dark:text-white">{p.name}</h4>
-                        <p className="text-sm text-gray-500">Total Stock: {stock} | ${p.price}</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button onClick={() => handleEditClick(p)} className="p-2 text-blue-600 hover:bg-blue-50 rounded"><Edit className="w-5 h-5" /></button>
-                      <button onClick={() => removeProduct(p.id)} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-5 h-5" /></button>
-                    </div>
+          {/* Editor Form */}
+          <div className="lg:col-span-1 bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-lg h-fit border border-gray-100 dark:border-zinc-700">
+            <h3 className="font-bold text-xl mb-4 dark:text-white">{isEditing ? 'Edit Product' : TEXTS.add_product[language]}</h3>
+            <form onSubmit={handleSaveProduct} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Team</label>
+                <input required placeholder="e.g. Mexico" className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pTeam} onChange={e => setPTeam(e.target.value)} />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Product Name</label>
+                <input required placeholder="e.g. Home Jersey 2026" className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pName} onChange={e => setPName(e.target.value)} />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-2">
+                 <div>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Brand</label>
+                    <select className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pBrand} onChange={e => setPBrand(e.target.value as Brand)}>
+                      {Object.values(Brand).map(b => <option key={b} value={b}>{b}</option>)}
+                    </select>
                  </div>
-               );
-             })}
+                 <div>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Category</label>
+                    <select className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pCat} onChange={e => setPCat(e.target.value as Category)}>
+                      {Object.values(Category).map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Home Kit Image</label>
+                <input type="text" placeholder="Image URL" className="w-full p-3 border rounded mb-2 bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pImgHome} onChange={e => setPImgHome(e.target.value)} />
+                <div className="flex items-center gap-2">
+                   <span className="text-xs text-gray-400">OR Upload:</span>
+                   <input type="file" className="text-xs text-gray-500" onChange={e => handleFileUpload(e, setPImgHome)} />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Away Kit Image (Optional)</label>
+                <input type="text" placeholder="Image URL" className="w-full p-3 border rounded mb-2 bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pImgAway} onChange={e => setPImgAway(e.target.value)} />
+                <input type="file" className="text-xs text-gray-500" onChange={e => handleFileUpload(e, setPImgAway)} />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Price (MXN)</label>
+                <input type="number" required placeholder="0.00" className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pPrice} onChange={e => setPPrice(Number(e.target.value))} />
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <label className="block text-xs font-bold text-gray-500 uppercase">Description</label>
+                  <button type="button" onClick={generateAIInfo} className="text-xs text-wc-green font-bold flex items-center hover:underline">
+                    ✨ Auto-Generate
+                  </button>
+                </div>
+                <textarea rows={3} className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={pDesc} onChange={e => setPDesc(e.target.value)} />
+              </div>
+
+              <div className="flex gap-2 pt-4">
+                <button type="submit" className="flex-1 bg-wc-green text-white py-3 rounded-lg font-bold hover:bg-green-600">{isEditing ? 'Save Changes' : 'Add Product'}</button>
+                {isEditing && <button type="button" onClick={resetForm} className="px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 dark:border-zinc-600 dark:text-white">Cancel</button>}
+              </div>
+            </form>
           </div>
-          <div className="bg-white dark:bg-zinc-800 p-6 rounded-lg shadow h-fit border border-gray-100 dark:border-zinc-700 sticky top-24">
-            <div className="flex justify-between items-center mb-4">
-               <h3 className="font-bold text-xl dark:text-white">{editingId ? 'Edit Product' : TEXTS.add_product[language]}</h3>
-               {editingId && <button onClick={resetForm} className="text-sm text-red-500 flex items-center gap-1"><X size={14}/> Cancel</button>}
-            </div>
-            <div className="space-y-3">
-              <input className="w-full p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" placeholder="Name" value={newProduct.name} onChange={e => setNewProduct({...newProduct, name: e.target.value})} />
-              <input className="w-full p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" placeholder="Team" value={newProduct.team} onChange={e => setNewProduct({...newProduct, team: e.target.value})} />
-              <div className="flex gap-2">
-                 <input className="w-1/2 p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" type="number" placeholder="Price" value={newProduct.price} onChange={e => setNewProduct({...newProduct, price: Number(e.target.value)})} />
-                 {/* Stock is now detailed below */}
-              </div>
-              <div className="flex gap-2">
-                <select 
-                  className="w-1/2 p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white"
-                  value={newProduct.category}
-                  onChange={e => setNewProduct({...newProduct, category: e.target.value as Category})}
-                >
-                   {Object.values(Category).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                <select 
-                  className="w-1/2 p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white"
-                  value={newProduct.brand}
-                  onChange={e => setNewProduct({...newProduct, brand: e.target.value as Brand})}
-                >
-                   {Object.values(Brand).map(b => <option key={b} value={b}>{b}</option>)}
-                </select>
-              </div>
 
-              {/* Stock Matrix */}
-              <div className="border-t border-b border-gray-200 dark:border-zinc-700 py-3 my-2">
-                 <h4 className="text-xs font-bold uppercase mb-2 dark:text-white">Stock Inventory Matrix</h4>
-                 <div className="grid grid-cols-4 gap-2 mb-2">
-                   <div className="col-span-4 text-xs font-bold text-wc-green">Home Kit Stock</div>
-                   {sizes.slice(0, 6).map(size => (
-                     <div key={`home-${size}`} className="flex flex-col">
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400">{size}</span>
-                        <input 
-                          type="number" 
-                          className="p-1 border text-sm rounded w-full dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
-                          value={newProduct.inventory?.home?.[size] || 0}
-                          onChange={(e) => updateInventory('home', size, parseInt(e.target.value))}
-                        />
-                     </div>
-                   ))}
-                 </div>
-                 <div className="grid grid-cols-4 gap-2">
-                   <div className="col-span-4 text-xs font-bold text-blue-500">Away Kit Stock</div>
-                   {sizes.slice(0, 6).map(size => (
-                     <div key={`away-${size}`} className="flex flex-col">
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400">{size}</span>
-                        <input 
-                          type="number" 
-                          className="p-1 border text-sm rounded w-full dark:bg-zinc-700 dark:border-zinc-600 dark:text-white"
-                          value={newProduct.inventory?.away?.[size] || 0}
-                          onChange={(e) => updateInventory('away', size, parseInt(e.target.value))}
-                        />
-                     </div>
-                   ))}
-                 </div>
-              </div>
-              
-              {/* Image Input Section */}
-              <div className="space-y-4 pt-2 border-t dark:border-zinc-700">
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Home Kit Image (Main)</label>
-                  <div className="flex gap-2 mb-2">
-                     <input className="flex-grow p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white text-sm" placeholder="URL..." value={homeImage} onChange={e => setHomeImage(e.target.value)} />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400">OR</span>
-                    <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 px-3 py-1 rounded text-xs flex items-center gap-1 dark:text-white text-gray-900">
-                      <Upload size={12} /> Upload File
-                      <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'home')} className="hidden" />
-                    </label>
-                  </div>
-                  {homeImage && (
-                    <div className="mt-2">
-                       <img src={homeImage} alt="Preview" className="h-16 w-16 object-cover rounded border dark:border-zinc-600" />
-                    </div>
-                  )}
+          {/* Product List */}
+          <div className="lg:col-span-2 space-y-4">
+            {products.map(product => (
+              <div key={product.id} className="bg-white dark:bg-zinc-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700 flex items-center gap-4">
+                <img src={product.image} alt={product.name} className="w-16 h-16 rounded-lg object-cover bg-gray-100" />
+                <div className="flex-grow">
+                  <h4 className="font-bold dark:text-white">{product.name}</h4>
+                  <p className="text-sm text-gray-500">{product.team} • ${product.price}</p>
+                  <div className="text-xs text-gray-400 mt-1">Stock: {getTotalStock(product)}</div>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Away Kit Image (Optional)</label>
-                  <div className="flex gap-2 mb-2">
-                     <input className="flex-grow p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white text-sm" placeholder="URL..." value={awayImage} onChange={e => setAwayImage(e.target.value)} />
-                  </div>
-                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400">OR</span>
-                    <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 px-3 py-1 rounded text-xs flex items-center gap-1 dark:text-white text-gray-900">
-                      <Upload size={12} /> Upload File
-                      <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'away')} className="hidden" />
-                    </label>
-                  </div>
-                  {awayImage && (
-                    <div className="mt-2">
-                       <img src={awayImage} alt="Preview" className="h-16 w-16 object-cover rounded border dark:border-zinc-600" />
-                    </div>
-                  )}
+                <div className="flex gap-2">
+                  <button onClick={() => handleEdit(product)} className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full dark:hover:bg-zinc-700">
+                    <Edit size={18} />
+                  </button>
+                  <button onClick={() => removeProduct(product.id)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full dark:hover:bg-zinc-700">
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               </div>
-
-              <textarea className="w-full p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white h-24" placeholder="Description" value={newProduct.description} onChange={e => setNewProduct({...newProduct, description: e.target.value})} />
-              
-              <button 
-                onClick={handleAiGenerate}
-                disabled={isGenerating || !newProduct.name || !newProduct.team}
-                className="w-full text-xs bg-purple-100 text-purple-700 py-2 rounded font-bold flex items-center justify-center gap-1 hover:bg-purple-200 disabled:opacity-50"
-              >
-                {isGenerating ? 'Thinking...' : '✨ Auto-Generate Description with Gemini'}
-              </button>
-              
-              <button 
-                onClick={handleSaveProduct} 
-                className={`w-full text-white py-3 rounded font-bold transition-colors flex items-center justify-center gap-2 ${editingId ? 'bg-blue-600 hover:bg-blue-700' : 'bg-wc-green hover:bg-green-600'}`}
-              >
-                {editingId ? <><Save size={18} /> Update Product</> : <><Plus size={18} /> Add Product</>}
-              </button>
-            </div>
+            ))}
           </div>
         </div>
-      ) : (
-        <div className="space-y-6">
-          <h3 className="text-xl font-bold dark:text-white">Hero Slider Configuration</h3>
-          {siteConfig.heroSlides.map((slide, idx) => (
-             <div key={slide.id} className="bg-white dark:bg-zinc-800 p-6 rounded-lg shadow flex flex-col md:flex-row gap-6 items-start border border-gray-100 dark:border-zinc-700">
-                <div className="w-full md:w-64 space-y-2">
-                   <img src={slide.url} className="w-full h-32 object-cover rounded bg-gray-100" alt="Slide" />
-                   <div className="text-xs font-bold text-gray-500">Image Source</div>
-                   <input 
-                      className="w-full p-2 border border-gray-300 rounded text-xs bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" 
-                      placeholder="URL..."
-                      value={slide.url} 
-                      onChange={(e) => {
-                        const newSlides = [...siteConfig.heroSlides];
-                        newSlides[idx].url = e.target.value;
-                        updateHeroSlides(newSlides);
-                      }} 
-                   />
-                   <div className="flex items-center gap-2">
-                     <span className="text-xs text-gray-400">OR</span>
-                     <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 px-3 py-1 rounded text-xs flex items-center gap-1 w-full justify-center dark:text-white text-gray-900">
-                        <Upload size={12} /> Upload
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          className="hidden" 
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              const reader = new FileReader();
-                              reader.onloadend = () => {
-                                const newSlides = [...siteConfig.heroSlides];
-                                newSlides[idx].url = reader.result as string;
-                                updateHeroSlides(newSlides);
-                              };
-                              reader.readAsDataURL(file);
-                            }
-                          }}
-                        />
-                     </label>
-                   </div>
-                </div>
-                <div className="flex-grow space-y-4 w-full">
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase">English Title</label>
-                        <input className="w-full p-2 border border-gray-300 rounded font-bold bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={slide.title.en} onChange={(e) => {
-                          const newSlides = [...siteConfig.heroSlides];
-                          newSlides[idx].title.en = e.target.value;
-                          updateHeroSlides(newSlides);
-                        }} />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase">Spanish Title</label>
-                        <input className="w-full p-2 border border-gray-300 rounded font-bold bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={slide.title.es} onChange={(e) => {
-                          const newSlides = [...siteConfig.heroSlides];
-                          newSlides[idx].title.es = e.target.value;
-                          updateHeroSlides(newSlides);
-                        }} />
+      )}
+
+      {activeTab === 'cms' && user.isAdmin && (
+        <div className="grid grid-cols-1 gap-8">
+           <h3 className="font-bold text-xl dark:text-white">Homepage Hero Slider</h3>
+           {siteConfig.heroSlides.map((slide, idx) => (
+             <div key={slide.id} className="bg-white dark:bg-zinc-800 p-6 rounded-xl border border-gray-100 dark:border-zinc-700">
+                <h4 className="font-bold mb-4 dark:text-white">Slide {idx + 1}</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   <div>
+                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Image URL</label>
+                      <input 
+                        className="w-full p-3 border rounded mb-2 bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" 
+                        value={slide.url} 
+                        onChange={(e) => {
+                           const newSlides = [...siteConfig.heroSlides];
+                           newSlides[idx].url = e.target.value;
+                           updateHeroSlides(newSlides);
+                        }} 
+                      />
+                      <input type="file" className="text-xs text-gray-500" onChange={(e) => {
+                         const file = e.target.files?.[0];
+                         if (file) {
+                           const reader = new FileReader();
+                           reader.onloadend = () => {
+                              const newSlides = [...siteConfig.heroSlides];
+                              newSlides[idx].url = reader.result as string;
+                              updateHeroSlides(newSlides);
+                           };
+                           reader.readAsDataURL(file);
+                         }
+                      }} />
+                      <div className="mt-4 h-32 bg-gray-100 rounded overflow-hidden">
+                         <img src={slide.url} className="w-full h-full object-cover" />
                       </div>
                    </div>
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   <div className="space-y-4">
                       <div>
-                         <label className="text-xs font-bold text-gray-500 uppercase">English Subtitle</label>
-                         <input className="w-full p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={slide.subtitle.en} onChange={(e) => {
+                         <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Title (EN)</label>
+                         <input className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={slide.title.en} onChange={(e) => {
+                            const newSlides = [...siteConfig.heroSlides];
+                            newSlides[idx].title.en = e.target.value;
+                            updateHeroSlides(newSlides);
+                         }} />
+                      </div>
+                      <div>
+                         <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Subtitle (EN)</label>
+                         <input className="w-full p-3 border rounded bg-white text-gray-900 dark:bg-zinc-700 dark:border-zinc-600 dark:text-white" value={slide.subtitle.en} onChange={(e) => {
                             const newSlides = [...siteConfig.heroSlides];
                             newSlides[idx].subtitle.en = e.target.value;
                             updateHeroSlides(newSlides);
-                          }} />
-                      </div>
-                      <div>
-                         <label className="text-xs font-bold text-gray-500 uppercase">Spanish Subtitle</label>
-                         <input className="w-full p-2 border border-gray-300 rounded bg-white text-gray-900 dark:bg-zinc-900 dark:border-zinc-600 dark:text-white" value={slide.subtitle.es} onChange={(e) => {
-                            const newSlides = [...siteConfig.heroSlides];
-                            newSlides[idx].subtitle.es = e.target.value;
-                            updateHeroSlides(newSlides);
-                          }} />
+                         }} />
                       </div>
                    </div>
                 </div>
              </div>
-          ))}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded text-sm text-blue-800 dark:text-blue-300 flex items-center gap-2">
-             <RotateCcw size={16} />
-             <span>Changes to sliders are saved automatically.</span>
-          </div>
+           ))}
+        </div>
+      )}
+
+      {(activeTab === 'orders' || !user.isAdmin) && (
+        <div className="space-y-4">
+           {user.orders && user.orders.length > 0 ? (
+             user.orders.map(order => (
+               <div key={order.id} className="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700">
+                  <div className="flex flex-col md:flex-row justify-between md:items-center mb-4 pb-4 border-b border-gray-100 dark:border-zinc-700">
+                     <div>
+                        <span className="font-bold text-lg dark:text-white">Order #{order.id}</span>
+                        <div className="text-sm text-gray-500">{new Date(order.date).toLocaleDateString()}</div>
+                     </div>
+                     <div className="mt-2 md:mt-0">
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                           order.status === 'Processing' ? 'bg-yellow-100 text-yellow-700' : 
+                           order.status === 'Shipped' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+                        }`}>
+                           {order.status}
+                        </span>
+                     </div>
+                  </div>
+                  <div className="space-y-2">
+                     {order.items.map(item => (
+                        <div key={item.id} className="flex justify-between text-sm dark:text-gray-300">
+                           <span>{item.name} (x{item.quantity})</span>
+                           <span>${item.price.toLocaleString()}</span>
+                        </div>
+                     ))}
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-zinc-700 flex justify-between font-bold dark:text-white">
+                     <span>Total</span>
+                     <span>${order.total.toLocaleString()}</span>
+                  </div>
+               </div>
+             ))
+           ) : (
+             <div className="text-center py-20 text-gray-500 dark:text-gray-400">No orders found.</div>
+           )}
         </div>
       )}
     </div>
   );
 };
 
-const SupportPage = () => {
-  const { topic } = useParams();
-  const { language } = useStore();
+const Header = () => {
+  const { language, setLanguage, toggleCart, cart, user, logout, isDarkMode, toggleDarkMode } = useStore();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const content = {
-    'order-status': {
-      title: 'Order Status',
-      body: 'To check your order status, please visit your profile page or check the email confirmation sent to you upon purchase. Tracking numbers are typically generated within 24-48 hours of shipment.'
-    },
-    'size-guide': {
-      title: 'Size Guide',
-      body: 'We offer a dynamic size guide on each product page. Simply click the ruler icon on any product card or the "Size Guide" link on the product details page. Our sizes range from XS to XXL.'
-    },
-    'returns': {
-      title: 'Returns & Exchanges',
-      body: 'We accept returns within 30 days of purchase for items that are unworn, unwashed, and have original tags attached. Customized jerseys (with specific player names or numbers) are final sale unless defective.'
-    }
-  };
-
-  const info = content[topic as keyof typeof content] || { title: 'Support', body: 'How can we help you today? Please contact support@mundialfifa2026.com.' };
-
   return (
-    <div className="container mx-auto px-4 py-16 min-h-[60vh]">
-      <div className="max-w-2xl mx-auto bg-white dark:bg-zinc-800 p-8 rounded-2xl shadow-lg border border-gray-100 dark:border-zinc-700">
-        <h1 className="text-3xl font-black mb-6 dark:text-white font-display uppercase">{info.title}</h1>
-        <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-          {info.body}
-        </p>
-        <div className="mt-8 pt-8 border-t border-gray-100 dark:border-zinc-700">
-           <Link to="/" className="text-wc-green font-bold flex items-center gap-2 hover:underline">
-             <ArrowRight size={16} className="rotate-180" /> Back to Store
-           </Link>
+    <header className="sticky top-0 z-40 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-gray-100 dark:border-zinc-800 transition-colors">
+      <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+        {/* Mobile Menu Button */}
+        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden p-2 text-gray-600 dark:text-white">
+          <Menu className="w-6 h-6" />
+        </button>
+
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2 group">
+           <Globe className="w-8 h-8 text-wc-green group-hover:rotate-180 transition-transform duration-700" />
+           <div className="flex flex-col">
+             <span className="font-black text-xl tracking-tighter leading-none dark:text-white font-display">MUNDIAL</span>
+             <span className="text-xs font-bold text-wc-green tracking-widest leading-none">FIFA2026.COM</span>
+           </div>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-8 font-bold text-sm uppercase tracking-wide text-gray-600 dark:text-gray-300">
+          <Link to="/category/Men" className="hover:text-wc-green transition-colors">{TEXTS.nav_men[language]}</Link>
+          <Link to="/category/Women" className="hover:text-wc-green transition-colors">{TEXTS.nav_women[language]}</Link>
+          <div className="relative group">
+            <button className="flex items-center gap-1 hover:text-wc-green py-4">
+              {TEXTS.nav_groups[language]} <ChevronDown className="w-4 h-4" />
+            </button>
+            <div className="absolute top-full left-0 w-48 bg-white dark:bg-zinc-800 shadow-xl rounded-b-xl border-t-2 border-wc-green opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all transform translate-y-2 group-hover:translate-y-0">
+               <div className="grid grid-cols-2 p-4 gap-2">
+                 {GROUPS_LIST.map(g => (
+                    <Link key={g} to={`/group/${g}`} className="block p-2 hover:bg-gray-50 dark:hover:bg-zinc-700 rounded text-center">Group {g}</Link>
+                 ))}
+               </div>
+            </div>
+          </div>
+          <div className="relative group">
+            <button className="flex items-center gap-1 hover:text-wc-green py-4">
+              {TEXTS.nav_confed[language]} <ChevronDown className="w-4 h-4" />
+            </button>
+             <div className="absolute top-full left-0 w-48 bg-white dark:bg-zinc-800 shadow-xl rounded-b-xl border-t-2 border-wc-green opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all">
+               <div className="p-2">
+                 {[Confederation.UEFA, Confederation.CONMEBOL, Confederation.CONCACAF, Confederation.CAF, Confederation.AFC].map(c => (
+                    <Link key={c} to={`/confederation/${c}`} className="block p-3 hover:bg-gray-50 dark:hover:bg-zinc-700 rounded text-xs">{c}</Link>
+                 ))}
+               </div>
+            </div>
+          </div>
+        </nav>
+
+        {/* Actions */}
+        <div className="flex items-center gap-4">
+          <button onClick={toggleDarkMode} className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white">
+            {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+          
+          <button 
+            onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+            className="font-bold text-xs bg-gray-100 dark:bg-zinc-800 px-3 py-1 rounded-full hover:bg-gray-200 dark:text-white dark:hover:bg-zinc-700"
+          >
+            {language.toUpperCase()}
+          </button>
+
+          {user ? (
+            <div className="relative group">
+              <Link to="/admin" className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full block dark:text-white">
+                <UserIcon className="w-5 h-5" />
+              </Link>
+              <div className="absolute top-full right-0 w-48 bg-white dark:bg-zinc-800 shadow-xl rounded-xl p-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all">
+                <div className="px-4 py-2 border-b border-gray-100 dark:border-zinc-700 mb-2">
+                  <p className="text-xs font-bold text-gray-500">Signed in as</p>
+                  <p className="text-sm font-bold truncate dark:text-white">{user.email}</p>
+                </div>
+                <Link to="/admin" className="block px-4 py-2 hover:bg-gray-50 dark:hover:bg-zinc-700 rounded text-sm dark:text-gray-300">Dashboard</Link>
+                <button onClick={logout} className="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded text-sm flex items-center gap-2">
+                  <LogOut className="w-4 h-4" /> Sign Out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <Link to="/login" className="hidden md:block font-bold text-sm hover:text-wc-green dark:text-white">
+              {TEXTS.login[language]}
+            </Link>
+          )}
+
+          <button onClick={toggleCart} className="relative p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white">
+            <ShoppingCart className="w-5 h-5" />
+            {cart.length > 0 && (
+              <span className="absolute top-0 right-0 bg-wc-green text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold border-2 border-white dark:border-zinc-900">
+                {cart.length}
+              </span>
+            )}
+          </button>
         </div>
       </div>
-    </div>
-  );
-};
-
-const Header = () => {
-  const { cart, toggleCart, language, setLanguage, isDarkMode, toggleDarkMode, user, logout } = useStore();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location]);
-
-  return (
-    <header className="sticky top-0 z-[100] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-gray-100 dark:border-zinc-800">
-        <div className="bg-wc-dark text-white text-[10px] md:text-xs py-2 text-center font-bold tracking-widest uppercase">
-          Free shipping on all qualified orders over $2500 MXN
+      
+      {/* Mobile Menu Dropdown */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white dark:bg-zinc-900 border-t border-gray-100 dark:border-zinc-800 p-4">
+           <nav className="flex flex-col space-y-4 font-bold text-gray-800 dark:text-gray-200">
+              <Link to="/category/Men" onClick={() => setIsMobileMenuOpen(false)}>{TEXTS.nav_men[language]}</Link>
+              <Link to="/category/Women" onClick={() => setIsMobileMenuOpen(false)}>{TEXTS.nav_women[language]}</Link>
+              <div className="h-px bg-gray-100 dark:bg-zinc-800 my-2"></div>
+              <p className="text-xs text-gray-400 uppercase">Groups</p>
+              <div className="grid grid-cols-4 gap-2">
+                {GROUPS_LIST.map(g => (
+                   <Link key={g} to={`/group/${g}`} onClick={() => setIsMobileMenuOpen(false)} className="bg-gray-50 dark:bg-zinc-800 p-2 text-center rounded text-sm">{g}</Link>
+                ))}
+              </div>
+              {!user && <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-wc-green">{TEXTS.login[language]}</Link>}
+           </nav>
         </div>
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          
-          {/* Left: Logo */}
-          <div className="flex items-center gap-4 md:gap-6">
-            <button className="lg:hidden p-2 dark:text-white" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-               <Menu />
-            </button>
-            <Link to="/" className="flex items-center gap-2 group" onClick={() => setIsMobileMenuOpen(false)}>
-              <div className="bg-gradient-to-br from-wc-green to-teal-600 text-white p-2 rounded-lg transform group-hover:rotate-3 transition-transform">
-                <Globe size={24} strokeWidth={2.5} />
-              </div>
-              <div>
-                <h1 className="text-lg md:text-xl font-black tracking-tighter leading-none dark:text-white">MUNDIAL<span className="text-wc-green">26</span></h1>
-                <p className="text-[10px] font-bold text-gray-400 tracking-[0.2em] uppercase hidden md:block">Fan Store</p>
-              </div>
-            </Link>
-
-            <nav className="hidden lg:flex items-center gap-8 ml-8">
-              <div className="relative group">
-                <button className="font-bold text-sm uppercase tracking-wide hover:text-wc-green py-6 dark:text-gray-300 flex items-center gap-1">Shop <ChevronDown size={12}/></button>
-                <div className="absolute top-full left-0 w-48 bg-white dark:bg-zinc-800 shadow-xl rounded-b-xl border-t-2 border-wc-green opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
-                  <div className="py-2">
-                    {['Men', 'Women', 'Kids', 'Accessories'].map((cat) => (
-                      <Link key={cat} to={`/category/${cat}`} className="block px-6 py-3 text-sm font-bold hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-gray-200">
-                        {TEXTS[`nav_${cat.toLowerCase()}` as keyof typeof TEXTS]?.[language] || cat}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="relative group">
-                <button className="font-bold text-sm uppercase tracking-wide hover:text-wc-green py-6 dark:text-gray-300 flex items-center gap-1">Groups <ChevronDown size={12}/></button>
-                <div className="absolute top-full left-0 w-64 bg-white dark:bg-zinc-800 shadow-xl rounded-b-xl border-t-2 border-wc-green opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 grid grid-cols-4 p-4 gap-2">
-                  {GROUPS_LIST.map(g => (
-                    <Link key={g} to={`/group/${g}`} className="flex items-center justify-center w-10 h-10 rounded bg-gray-50 hover:bg-wc-green hover:text-white font-bold transition-colors dark:bg-zinc-700 dark:text-white">
-                      {g}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-               <div className="relative group">
-                <button className="font-bold text-sm uppercase tracking-wide hover:text-wc-green py-6 dark:text-gray-300 flex items-center gap-1">Confederations <ChevronDown size={12}/></button>
-                <div className="absolute top-full left-0 w-56 bg-white dark:bg-zinc-800 shadow-xl rounded-b-xl border-t-2 border-wc-green opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
-                  {Object.values(Confederation).map(c => (
-                     <Link key={c} to={`/confederation/${c}`} className="block px-6 py-3 text-sm font-bold hover:bg-gray-50 dark:hover:bg-zinc-700 dark:text-gray-200">{c}</Link>
-                  ))}
-                </div>
-              </div>
-            </nav>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex items-center gap-2 md:gap-4">
-            <button onClick={() => setLanguage(language === 'en' ? 'es' : 'en')} className="font-bold text-xs bg-gray-100 dark:bg-zinc-800 dark:text-white px-3 py-1 rounded-full hover:bg-gray-200 transition-colors">
-              {language.toUpperCase()}
-            </button>
-            
-            <button onClick={toggleDarkMode} className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white transition-colors">
-              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-
-            {user ? (
-              <div className="relative group hidden md:block">
-                 <button className="flex items-center gap-2 font-bold text-sm dark:text-white hover:text-wc-green">
-                   <UserIcon size={20} />
-                   <span className="hidden md:inline">{user.name}</span>
-                 </button>
-                 <div className="absolute top-full right-0 w-48 bg-white dark:bg-zinc-800 shadow-xl rounded-xl border border-gray-100 dark:border-zinc-700 mt-2 p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                    {user.isAdmin && <Link to="/admin" className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-zinc-700 rounded dark:text-white font-bold">Admin Dashboard</Link>}
-                    <Link to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-zinc-700 rounded dark:text-white">Order History</Link>
-                    <button onClick={logout} className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded font-bold">Log Out</button>
-                 </div>
-              </div>
-            ) : (
-              <Link to="/login" className="hidden md:flex items-center gap-2 font-bold text-sm hover:text-wc-green dark:text-white">
-                <UserIcon size={20} /> {TEXTS.login[language]}
-              </Link>
-            )}
-
-            <button onClick={toggleCart} className="relative p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full transition-colors group">
-              <ShoppingCart size={24} className="group-hover:text-wc-green dark:text-white" />
-              {cart.length > 0 && (
-                <span className="absolute top-0 right-0 bg-wc-red text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white dark:border-zinc-900 animate-bounce">
-                  {cart.length}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu Overlay */}
-        {isMobileMenuOpen && (
-           <div className="lg:hidden absolute top-full left-0 w-full bg-white dark:bg-zinc-900 border-t border-gray-100 dark:border-zinc-800 shadow-2xl overflow-y-auto max-h-[calc(100vh-80px)] p-4 pb-20 animate-slideDown">
-              <div className="space-y-6">
-                <div>
-                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Categories</h4>
-                   <div className="space-y-2">
-                    {['Men', 'Women', 'Kids', 'Accessories'].map((cat) => (
-                      <Link key={cat} to={`/category/${cat}`} className="block py-2 text-lg font-bold dark:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-                        {TEXTS[`nav_${cat.toLowerCase()}` as keyof typeof TEXTS]?.[language] || cat}
-                      </Link>
-                    ))}
-                   </div>
-                </div>
-                <div>
-                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Confederations</h4>
-                   <div className="grid grid-cols-2 gap-2">
-                      {Object.values(Confederation).map(c => (
-                         <Link key={c} to={`/confederation/${c}`} className="block py-2 text-sm font-bold text-gray-600 dark:text-gray-300" onClick={() => setIsMobileMenuOpen(false)}>{c}</Link>
-                      ))}
-                   </div>
-                </div>
-                <div className="pt-4 border-t border-gray-100 dark:border-zinc-800">
-                   {user ? (
-                     <>
-                       <div className="flex items-center gap-3 mb-4">
-                         <div className="w-10 h-10 bg-wc-green rounded-full flex items-center justify-center text-white font-bold">{user.name[0]}</div>
-                         <div>
-                           <p className="font-bold dark:text-white">{user.name}</p>
-                           <p className="text-xs text-gray-500">{user.email}</p>
-                         </div>
-                       </div>
-                       {user.isAdmin && <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block py-2 text-wc-green font-bold">Admin Dashboard</Link>}
-                       <Link to="/profile" onClick={() => setIsMobileMenuOpen(false)} className="block py-2 dark:text-white">Order History</Link>
-                       <button onClick={() => { logout(); setIsMobileMenuOpen(false); }} className="block w-full text-left py-2 text-red-500 font-bold">Log Out</button>
-                     </>
-                   ) : (
-                      <div className="flex flex-col gap-3">
-                        <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full bg-gray-100 dark:bg-zinc-800 dark:text-white py-3 rounded-lg text-center font-bold">Login</Link>
-                        <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)} className="w-full bg-wc-dark text-white py-3 rounded-lg text-center font-bold">Sign Up</Link>
-                      </div>
-                   )}
-                </div>
-              </div>
-           </div>
-        )}
+      )}
     </header>
   );
 };
 
-const CartDrawer = () => {
-  const { cart, removeFromCart, toggleCart, isCartOpen, language, user } = useStore();
-  const navigate = useNavigate();
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  if (!isCartOpen) return null;
-
+const Footer = () => {
   return (
-    <div className="fixed inset-0 z-[110] flex justify-end">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={toggleCart} />
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 h-full shadow-2xl flex flex-col animate-slideIn">
-        <div className="p-6 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between">
-          <h2 className="text-xl font-black uppercase font-display dark:text-white">{TEXTS.cart[language]} ({cart.length})</h2>
-          <button onClick={toggleCart} className="p-2 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-full dark:text-white"><X size={24} /></button>
+    <footer className="bg-gray-900 text-white py-16">
+      <div className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+          <div>
+            <div className="flex items-center gap-2 mb-6">
+               <Globe className="w-8 h-8 text-wc-green" />
+               <div className="flex flex-col">
+                 <span className="font-black text-xl tracking-tighter leading-none font-display">MUNDIAL</span>
+                 <span className="text-xs font-bold text-wc-green tracking-widest leading-none">FIFA2026.COM</span>
+               </div>
+            </div>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              Your premium destination for the biggest sporting event in history. United by football.
+            </p>
+          </div>
+          
+          <div>
+            <h4 className="font-bold uppercase tracking-wider mb-6">Shop</h4>
+            <ul className="space-y-3 text-sm text-gray-400">
+              <li><Link to="/category/Men" className="hover:text-white">Men's Jerseys</Link></li>
+              <li><Link to="/category/Women" className="hover:text-white">Women's Jerseys</Link></li>
+              <li><Link to="/category/Kids" className="hover:text-white">Kids' Kits</Link></li>
+              <li><Link to="/category/Accessories" className="hover:text-white">Accessories</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-bold uppercase tracking-wider mb-6">Support</h4>
+            <ul className="space-y-3 text-sm text-gray-400">
+              <li><Link to="/support/shipping" className="hover:text-white">Shipping & Returns</Link></li>
+              <li><Link to="/support/faq" className="hover:text-white">FAQ</Link></li>
+              <li><Link to="/support/contact" className="hover:text-white">Contact Us</Link></li>
+              <li><Link to="/admin" className="hover:text-white">Track Order</Link></li>
+            </ul>
+          </div>
+
+          <div>
+             <h4 className="font-bold uppercase tracking-wider mb-6">Stay Connected</h4>
+             <div className="flex gap-4">
+               {/* Social placeholders */}
+               <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-wc-green transition-colors cursor-pointer">
+                 <span className="font-bold">IG</span>
+               </div>
+               <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-wc-green transition-colors cursor-pointer">
+                 <span className="font-bold">X</span>
+               </div>
+             </div>
+          </div>
         </div>
         
-        <div className="flex-grow overflow-y-auto p-6 space-y-6">
-          {cart.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <ShoppingCart size={48} className="mx-auto mb-4 opacity-20" />
-              <p>{TEXTS.empty_cart[language]}</p>
-            </div>
-          ) : (
-            cart.map((item) => (
-              <div key={`${item.id}-${item.size}-${item.selectedVariant || 'default'}`} className="flex gap-4">
-                <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg bg-gray-50" />
-                <div className="flex-grow">
-                  <h4 className="font-bold text-sm mb-1 dark:text-white">{item.name}</h4>
-                  <p className="text-xs text-gray-500 mb-2">Size: {item.size} | Qty: {item.quantity}</p>
-                  <p className="font-bold text-wc-green">${item.price.toLocaleString()}</p>
-                </div>
-                <button onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-red-500 self-start"><X size={16} /></button>
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="p-6 bg-gray-50 dark:bg-zinc-800 border-t border-gray-100 dark:border-zinc-700">
-          <div className="flex justify-between items-center mb-6">
-            <span className="text-gray-500 font-bold uppercase text-sm">{TEXTS.total[language]}</span>
-            <span className="text-2xl font-black dark:text-white">${total.toLocaleString()}</span>
+        <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
+          <p>© 2024 mundialfifa2026.com. All rights reserved.</p>
+          <div className="flex gap-6 mt-4 md:mt-0">
+             <Link to="/terms" className="hover:text-white">Privacy Policy</Link>
+             <Link to="/terms" className="hover:text-white">Terms of Service</Link>
           </div>
-          <button 
-            onClick={() => {
-              toggleCart();
-              navigate(user ? '/checkout' : '/login');
-            }}
-            disabled={cart.length === 0}
-            className="w-full bg-wc-dark dark:bg-wc-green text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {TEXTS.checkout[language]}
-          </button>
         </div>
+      </div>
+    </footer>
+  );
+};
+
+const SupportPage = () => {
+  const { topic } = useParams();
+  return (
+    <div className="container mx-auto px-4 py-20 min-h-screen">
+      <h1 className="text-4xl font-black mb-8 capitalize dark:text-white">{topic || 'Support'}</h1>
+      <div className="bg-white dark:bg-zinc-800 p-8 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-700">
+         <p className="text-lg text-gray-600 dark:text-gray-300 mb-4">
+           We are here to help with your {topic}. Please contact our support team at <strong className="text-wc-green">support@mundialfifa2026.com</strong>
+         </p>
+         <p className="text-gray-500">
+           Typical response time: 24 hours.
+         </p>
       </div>
     </div>
   );
 };
 
-// --- Main App Component ---
+// --- Main App ---
 
-const App = () => {
+export default function App() {
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-900 transition-colors duration-300">
+    <div className="min-h-screen flex flex-col transition-colors duration-300">
       <Header />
       <CartDrawer />
-      
-      <main>
+      <SizeGuideModal />
+      <main className="flex-grow pt-0">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/category/:cat" element={<ProductListingPage />} />
+          <Route path="/group/:grp" element={<ProductListingPage />} />
+          <Route path="/confederation/:conf" element={<ProductListingPage />} />
+          <Route path="/product/:id" element={<ProductDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
-          
-          <Route path="/product/:id" element={<ProductDetailPage />} />
-          
-          <Route path="/category/:cat" element={<ProductListingPage />} />
-          <Route path="/group/:grp" element={<ProductListingPage />} />
-          <Route path="/confederation/:conf" element={<ProductListingPage />} />
-          
           <Route path="/support/:topic" element={<SupportPage />} />
-          
-          <Route path="/profile" element={
-             <div className="container mx-auto px-4 py-12 min-h-screen">
-               <h2 className="text-3xl font-black mb-6 dark:text-white">Order History</h2>
-               <div className="bg-gray-50 dark:bg-zinc-800 p-8 rounded-xl text-center">
-                  <Package size={48} className="mx-auto mb-4 text-gray-400" />
-                  <p className="dark:text-gray-400 text-lg font-bold">No orders yet</p>
-                  <p className="text-sm text-gray-500 mb-4">Once you checkout, your gear will appear here.</p>
-                  <Link to="/" className="text-wc-green font-bold hover:underline">Start Shopping</Link>
-               </div>
-             </div>
-          } />
         </Routes>
       </main>
-
-      <footer className="bg-wc-dark text-white py-12 border-t border-white/10 mt-auto">
-        <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <h3 className="font-black text-xl mb-4 font-display">MUNDIAL<span className="text-wc-green">26</span></h3>
-            <p className="text-gray-400 text-sm">Premium destination for World Cup 2026 gear. Mexico, USA, Canada.</p>
-          </div>
-          <div>
-            <h4 className="font-bold mb-4 uppercase text-sm tracking-wider text-gray-300">Shop</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link to="/category/Men" className="hover:text-white">Men's Jerseys</Link></li>
-              <li><Link to="/category/Women" className="hover:text-white">Women's Kits</Link></li>
-              <li><Link to="/category/Kids" className="hover:text-white">Youth</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold mb-4 uppercase text-sm tracking-wider text-gray-300">Support</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link to="/support/order-status" className="hover:text-white">Order Status</Link></li>
-              <li><Link to="/support/size-guide" className="hover:text-white">Size Guide</Link></li>
-              <li><Link to="/support/returns" className="hover:text-white">Returns</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold mb-4 uppercase text-sm tracking-wider text-gray-300">Secure Payment</h4>
-            <div className="flex gap-2 opacity-50">
-               <div className="w-10 h-6 bg-white rounded"></div>
-               <div className="w-10 h-6 bg-white rounded"></div>
-               <div className="w-10 h-6 bg-white rounded"></div>
-            </div>
-          </div>
-        </div>
-        <div className="container mx-auto px-4 mt-12 pt-8 border-t border-white/10 text-center text-xs text-gray-500">
-          © 2026 mundialfifa2026.com. All rights reserved. Fan store. Not affiliated with the organizers.
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
-};
-
-export default App;
+}
